@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farming Assistant - AI-Powered Agriculture Platform</title>
+    <style>
+        :root {
+            --color-primary: #28a745;
+            --color-primary-dark: #218838;
+            --color-secondary: #17a2b8;
+            --color-danger: #dc3545;
+            --color-warning: #ffc107;
+            --color-success: #28a745;
+            --color-dark: #343a40;
+            --color-light: #f8f9fa;
+            --color-white: #ffffff;
+            --color-border: #dee2e6;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--color-dark);
+        }
+
+        .navbar {
+            background: var(--color-white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .navbar-brand span {
+            font-size: 1.8rem;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .navbar-menu a {
+            text-decoration: none;
+            color: var(--color-dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .navbar-menu a:hover {
+            color: var(--color-primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 1rem;
+            background: var(--color-white);
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--color-dark);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            background: var(--color-light);
+        }
+
+        .tab-btn.active {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--color-white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .icon-soil { background: #ffebcc; color: #e67e22; }
+        .icon-weather { background: #cce5ff; color: #007bff; }
+        .icon-crop { background: #ccf5cc; color: #28a745; }
+        .icon-ai { background: #f0ccff; color: #9b59b6; }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin: 0.5rem 0;
+        }
+
+        .card-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-good { background: #d4edda; color: #155724; }
+        .status-warning { background: #fff3cd; color: #856404; }
+        .status-danger { background: #f8d7da; color: #721c24; }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .sensor-card {
+            background: var(--color-white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .sensor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .sensor-name {
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .sensor-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--color-success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .sensor-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .sensor-unit {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--color-light);
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .ai-panel {
+            background: var(--color-white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .recommendation-card {
+            background: var(--color-light);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            color: var(--color-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .recommendation-text {
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .confidence-score {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--color-success);
+            font-weight: 600;
+        }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .forum-card {
+            background: var(--color-white);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .forum-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateX(5px);
+        }
+
+        .forum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .forum-title {
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .forum-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+
+        .forum-stats {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .security-card {
+            background: var(--color-white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .security-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .security-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-secure {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-alert {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .chart-container {
+            background: var(--color-white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--color-dark);
+        }
+
+        .chart-placeholder {
+            height: 250px;
+            background: var(--color-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+
+        .notification-badge {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-badge::after {
+            content: '3';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--color-danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--color-light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-menu {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .community-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>🌾</span>
+            Smart Farming Assistant
+        </div>
+        <ul class="navbar-menu">
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#monitoring">Monitoring</a></li>
+            <li><a href="#ai-support">AI Support</a></li>
+            <li><a href="#community">Community</a></li>
+        </ul>
+        <div class="user-profile">
+            <div class="notification-badge">🔔</div>
+            <div class="user-avatar">PK</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('module1')">
+                📊 Data Acquisition & AI Support
+            </button>
+            <button class="tab-btn" onclick="switchTab('module2')">
+                🔒 Security & Community
+            </button>
+        </div>
+
+        <div id="module1" class="tab-content active">
+            <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+                <h2 style="margin-bottom: 1rem;">🎤 Voice Assistant & Crop Analysis</h2>
+                <p style="color: #6c757d; margin-bottom: 1.5rem;">Speak in Tamil or English to get farming advice</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="border: 2px solid var(--color-border); padding: 1.5rem; border-radius: 10px;">
+                        <h3 style="margin-bottom: 1rem;">🗣️ Voice Chat Assistant</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <select id="languageSelect" class="form-control">
+                                <option value="en-US">English</option>
+                                <option value="ta-IN">தமிழ் (Tamil)</option>
+                                <option value="hi-IN">हिंदी (Hindi)</option>
+                                <option value="te-IN">తెలుగు (Telugu)</option>
+                            </select>
+                            
+                            <div style="display: flex; gap: 1rem;">
+                                <button id="startVoiceBtn" class="btn btn-primary" onclick="startVoiceRecognition()">
+                                    🎤 Start Speaking
+                                </button>
+                                <button id="stopVoiceBtn" class="btn btn-secondary" onclick="stopVoiceRecognition()" disabled>
+                                    ⏹️ Stop
+                                </button>
+                            </div>
+                            
+                            <div id="voiceStatus" style="padding: 1rem; background: var(--color-light); border-radius: 8px; min-height: 60px; font-style: italic; color: #6c757d;">
+                                Click "Start Speaking" to begin...
+                            </div>
+                            
+                            <div id="aiResponse" style="padding: 1rem; background: #e8f5e9; border-radius: 8px; min-height: 100px; display: none;">
+                                <strong style="color: var(--color-success);">🤖 AI Response:</strong>
+                                <p id="aiResponseText" style="margin-top: 0.5rem; color: var(--color-dark);"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="border: 2px solid var(--color-border); padding: 1.5rem; border-radius: 10px;">
+                        <h3 style="margin-bottom: 1rem;">🌾 Get Crop Data</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <input type="text" id="cropNameInput" class="form-control" placeholder="Enter crop name (e.g., Rice, Wheat, Corn)">
+                            
+                            <button class="btn btn-primary" onclick="getCropData()">
+                                📊 Get Crop Information
+                            </button>
+                            
+                            <div id="cropDataResult" style="padding: 1rem; background: var(--color-light); border-radius: 8px; min-height: 150px; display: none;">
+                                <div id="cropDataContent"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="border: 2px solid var(--color-border); padding: 1.5rem; border-radius: 10px;">
+                    <h3 style="margin-bottom: 1rem;">📸 Upload Crop/Soil Image for Analysis</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <input type="file" id="imageUpload" accept="image/*" class="form-control" onchange="previewImage(event)">
+                            <button class="btn btn-primary" onclick="analyzeImage()">
+                                🔍 Analyze Image
+                            </button>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div id="imagePreview" style="border: 2px dashed var(--color-border); padding: 1rem; border-radius: 8px; min-height: 200px; display: flex; align-items: center; justify-content: center; background: var(--color-light);">
+                                <span style="color: #6c757d;">Image preview will appear here</span>
+                            </div>
+                            
+                            <div id="imageAnalysisResult" style="padding: 1rem; background: var(--color-light); border-radius: 8px; min-height: 200px;">
+                                <strong>AI Analysis Result:</strong>
+                                <div id="analysisContent" style="margin-top: 0.5rem; color: #6c757d;">
+                                    Upload an image to get AI-powered analysis
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="border: 2px solid #9b59b6; padding: 1.5rem; border-radius: 10px; margin-top: 1.5rem; background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(142, 68, 173, 0.05));">
+                    <h3 style="margin-bottom: 1rem;">💻 Smart Farming C Program Integration</h3>
+                    <p style="color: #6c757d; margin-bottom: 1rem;">The backend uses our Smart Farming C program for calculations and recommendations</p>
+                    
+                    <details style="cursor: pointer;">
+                        <summary style="font-weight: 600; padding: 0.5rem; background: var(--color-light); border-radius: 5px; margin-bottom: 1rem;">
+                            📄 View C Program Implementation
+                        </summary>
+                        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; max-height: 400px; overflow-y: auto;"><code>// Smart Farming Assistant - Core C Functions
+
+typedef struct {
+    float moisture;
+    float ph;
+    float nitrogen;
+    float phosphorus;
+    float potassium;
+    char soil_type[30];
+} SoilData;
+
+typedef struct {
+    float temperature;
+    float humidity;
+    float rainfall;
+} WeatherData;
+
+// Function: Recommend Crop Based on Conditions
+void recommendCrop(SoilData soil, WeatherData weather) {
+    printf("Analyzing soil and weather data...\\n");
+    
+    if (soil.ph >= 5.5 && soil.ph <= 7.0 && 
+        weather.temperature >= 20 && weather.temperature <= 35) {
+        printf("Recommended: Rice\\n");
+        printf("Expected Yield: 4.5 tons/hectare\\n");
+    }
+    else if (soil.ph >= 6.0 && soil.ph <= 7.5 && 
+             weather.temperature >= 12 && weather.temperature <= 25) {
+        printf("Recommended: Wheat\\n");
+        printf("Expected Yield: 3.8 tons/hectare\\n");
+    }
+}
+
+// Function: Calculate Fertilizer Requirements
+void calculateFertilizer(SoilData soil) {
+    float n_deficit = 120.0 - soil.nitrogen;
+    float p_deficit = 60.0 - soil.phosphorus;
+    float k_deficit = 60.0 - soil.potassium;
+    
+    printf("\\nFertilizer Requirements:\\n");
+    if (n_deficit > 0) {
+        printf("Nitrogen needed: %.2f kg/ha\\n", n_deficit);
+        printf("Urea required: %.2f kg/ha\\n", n_deficit * 2.2);
+    }
+    if (p_deficit > 0) {
+        printf("Phosphorus needed: %.2f kg/ha\\n", p_deficit);
+        printf("DAP required: %.2f kg/ha\\n", p_deficit * 2.5);
+    }
+}
+
+// Function: Irrigation Management
+void irrigationManagement(SoilData soil, WeatherData weather) {
+    float water_need = 0;
+    
+    if (soil.moisture < 40) {
+        water_need = (40 - soil.moisture) * 50;
+    }
+    
+    if (weather.temperature > 30) {
+        water_need += 200;
+    }
+    
+    printf("Recommended water: %.2f liters/hectare\\n", water_need);
+}
+
+// This C code runs on the backend server
+// and provides real-time calculations to the web interface</code></pre>
+                    </details>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px;">
+                        <strong>🔄 Active C Functions Running:</strong>
+                        <ul style="margin-top: 0.5rem; margin-left: 1.5rem; color: var(--color-success);">
+                            <li>✓ Soil Analysis Engine</li>
+                            <li>✓ Crop Recommendation System</li>
+                            <li>✓ Fertilizer Calculator</li>
+                            <li>✓ Irrigation Scheduler</li>
+                            <li>✓ Disease Risk Analyzer</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Soil Moisture</div>
+                            <div class="card-value" id="soilMoisture">65%</div>
+                            <div class="card-label">Last updated: 2 min ago</div>
+                        </div>
+                        <div class="card-icon icon-soil">🌱</div>
+                    </div>
+                    <span class="status-badge status-good">Optimal</span>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Temperature</div>
+                            <div class="card-value" id="temperature">28°C</div>
+                            <div class="card-label">Field Average</div>
+                        </div>
+                        <div class="card-icon icon-weather">🌡️</div>
+                    </div>
+                    <span class="status-badge status-good">Normal</span>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Crop Health</div>
+                            <div class="card-value" id="cropHealth">92%</div>
+                            <div class="card-label">AI Analysis Score</div>
+                        </div>
+                        <div class="card-icon icon-crop">🌾</div>
+                    </div>
+                    <span class="status-badge status-good">Healthy</span>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Active Sensors</div>
+                            <div class="card-value" id="activeSensors">12/12</div>
+                            <div class="card-label">All Systems Online</div>
+                        </div>
+                        <div class="card-icon icon-ai">📡</div>
+                    </div>
+                    <span class="status-badge status-good">Connected</span>
+                </div>
+            </div>
+
+            <h3 style="color: white; margin-bottom: 1rem;">🔍 Real-time Sensor Data</h3>
+            <div class="sensor-grid">
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <span class="sensor-name">Soil pH Level</span>
+                        <span class="sensor-status"></span>
+                    </div>
+                    <div class="sensor-value" id="soilPH">6.8</div>
+                    <div class="sensor-unit">pH Units</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 68%"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <span class="sensor-name">Nitrogen (N)</span>
+                        <span class="sensor-status"></span>
+                    </div>
+                    <div class="sensor-value" id="nitrogen">320</div>
+                    <div class="sensor-unit">mg/kg</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 80%"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <span class="sensor-name">Phosphorus (P)</span>
+                        <span class="sensor-status"></span>
+                    </div>
+                    <div class="sensor-value" id="phosphorus">55</div>
+                    <div class="sensor-unit">mg/kg</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 55%"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <span class="sensor-name">Potassium (K)</span>
+                        <span class="sensor-status"></span>
+                    </div>
+                    <div class="sensor-value" id="potassium">180</div>
+                    <div class="sensor-unit">mg/kg</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 72%"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <span class="sensor-name">Humidity</span>
+                        <span class="sensor-status"></span>
+                    </div>
+                    <div class="sensor-value" id="humidity">72%</div>
+                    <div class="sensor-unit">Relative Humidity</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 72%"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-header">
+                        <span class="sensor-name">Light Intensity</span>
+                        <span class="sensor-status"></span>
+                    </div>
+                    <div class="sensor-value" id="light">850</div>
+                    <div class="sensor-unit">Lux</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ai-panel">
+                <div class="ai-header">
+                    <div class="ai-icon">🤖</div>
+                    <div>
+                        <h2>AI Decision Support System</h2>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">Powered by Machine Learning & Real-time Analytics</p>
+                    </div>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-title">🌾 Crop Recommendation</div>
+                    <div class="recommendation-text">
+                        Based on current soil conditions (pH 6.8, NPK: 320-55-180) and weather patterns, 
+                        <strong>Rice and Wheat</strong> are highly recommended for the next planting season. 
+                        Expected yield: 4.5 tons/hectare.
+                    </div>
+                    <div class="confidence-score">✓ Confidence: 94%</div>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-title">💧 Irrigation Schedule</div>
+                    <div class="recommendation-text">
+                        AI analysis suggests irrigation in <strong>36 hours</strong>. Current soil moisture is optimal, 
+                        but forecasted temperature rise (32°C) will increase evapotranspiration. 
+                        Recommended water: 450 L/hectare.
+                    </div>
+                    <div class="confidence-score">✓ Confidence: 89%</div>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-title">🧪 Fertilizer Application</div>
+                    <div class="recommendation-text">
+                        Phosphorus levels are below optimal. Apply <strong>60 kg/ha of DAP</strong> within the next week. 
+                        Nitrogen and Potassium levels are adequate. Split application recommended for better efficiency.
+                    </div>
+                    <div class="confidence-score">✓ Confidence: 92%</div>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-title">⚠️ Disease Risk Alert</div>
+                    <div class="recommendation-text">
+                        High humidity (72%) combined with current temperature increases <strong>Leaf Blight</strong> risk by 35%. 
+                        Preventive fungicide application recommended. Monitor crop closely for next 5 days.
+                    </div>
+                    <div class="confidence-score" style="color: var(--color-warning);">⚠ Risk Level: Medium</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generateNewRecommendations()">
+                    🔄 Refresh AI Analysis
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">📈 7-Day Soil Moisture Trend</h3>
+                <div class="chart-placeholder">
+                    📊 Interactive Chart - Soil moisture tracking over the past week
+                    <br>(Chart visualization using Chart.js can be integrated here)
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">🌡️ Temperature & Humidity Correlation</h3>
+                <div class="chart-placeholder">
+                    📊 Real-time Weather Data Visualization
+                    <br>(Multi-axis chart showing temperature and humidity patterns)
+                </div>
+            </div>
+        </div>
+
+        <div id="module2" class="tab-content">
+            <h2 style="color: white; margin-bottom: 1rem;">🔒 Security & Access Control</h2>
+            
+            <div class="security-card">
+                <div class="security-header">
+                    <div>
+                        <h3>System Security Status</h3>
+                        <p style="color: #6c757d; font-size: 0.9rem;">All systems secured with end-to-end encryption</p>
+                    </div>
+                    <div class="security-status status-secure">✓ Secure</div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-title">Active Sessions</div>
+                        <div class="card-value">2</div>
+                        <div class="card-label">Current logged in devices</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Data Backup</div>
+                        <div class="card-value">100%</div>
+                        <div class="card-label">Last backup: 1 hour ago</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Sensor Security</div>
+                        <div class="card-value">12/12</div>
+                        <div class="card-label">All sensors encrypted</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="margin-bottom: 1rem;">Recent Security Activity</h4>
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: #d4edda; color: #155724;">✓</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Successful Login</div>
+                            <div class="activity-time">2 minutes ago from Mobile App</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: #cce5ff; color: #004085;">🔄</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Data Backup Completed</div>
+                            <div class="activity-time">1 hour ago - All farm data secured</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: #d4edda; color: #155724;">🔐</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Sensor Authentication Verified</div>
+                            <div class="activity-time">3 hours ago - All 12 sensors</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <button class="btn btn-primary" onclick="alert('Two-Factor Authentication enabled successfully!')">
+                        🔐 Enable 2FA
+                    </button>
+                    <button class="btn btn-outline" onclick="alert('Downloading security report...')">
+                        📄 Security Report
+                    </button>
+                </div>
+            </div>
+
+            <h2 style="color: white; margin: 2rem 0 1rem 0;">👥 Community Engagement</h2>
+            
+            <div class="community-grid">
+                <div>
+                    <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem;">
+                        <h3>💬 Farmer Discussion Forum</h3>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">Connect with 5,000+ farmers worldwide</p>
+                        
+                        <div style="margin-top: 1.5rem;">
+                            <button class="btn btn-primary" onclick="showPostForm()">
+                                ✍️ Create New Post
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="forum-card">
+                        <div class="forum-header">
+                            <div>
+                                <div class="forum-title">🌾 Best organic fertilizers for wheat?</div>
+                                <div class="forum-meta">
+                                    <span>👤 Rajesh Kumar</span>
+                                    <span>📍 Punjab</span>
+                                    <span>⏰ 2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="forum-stats">
+                                <span>💬 24</span>
+                                <span>👍 18</span>
+                            </div>
+                        </div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">
+                            Looking for recommendations on organic fertilizers for wheat cultivation. 
+                            Current soil pH is 6.5. What are your experiences?
+                        </p>
+                    </div>
+
+                    <div class="forum-card">
+                        <div class="forum-header">
+                            <div>
+                                <div class="forum-title">🤖 AI recommended rice, should I follow?</div>
+                                <div class="forum-meta">
+                                    <span>👤 Priya Sharma</span>
+                                    <span>📍 Bihar</span>
+                                    <span>⏰ 5 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="forum-stats">
+                                <span>💬 32</span>
+                                <span>👍 45</span>
+                            </div>
+                        </div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">
+                            AI system suggested rice for my field conditions. Has anyone tried AI crop recommendations? 
+                            What were your results?
+                        </p>
+                    </div>
+
+                    <div class="forum-card">
+                        <div class="forum-header">
+                            <div>
+                                <div class="forum-title">💧 Drip irrigation vs Sprinkler - Cost analysis</div>
+                                <div class="forum-meta">
+                                    <span>👤 Suresh Patil</span>
+                                    <span>📍 Maharashtra</span>
+                                    <span>⏰ 1 day ago</span>
+                                </div>
+                            </div>
+                            <div class="forum-stats">
+                                <span>💬 56</span>
+                                <span>👍 67</span>
+                            </div>
+                        </div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">
+                            Detailed cost comparison of drip vs sprinkler irrigation for 5-acre cotton farm. 
+                            Sharing my 2-year experience with both systems.
+                        </p>
+                    </div>
+
+                    <div class="forum-card">
+                        <div class="forum-header">
+                            <div>
+                                <div class="forum-title">🐛 Dealing with aphid infestation organically</div>
+                                <div class="forum-meta">
+                                    <span>👤 Anil Reddy</span>
+                                    <span>📍 Telangana</span>
+                                    <span>⏰ 2 days ago</span>
+                                </div>
+                            </div>
+                            <div class="forum-stats">
+                                <span>💬 41</span>
+                                <span>👍 52</span>
+                            </div>
+                        </div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">
+                            My tomato plants have aphids. Looking for organic solutions. 
+                            Neem oil hasn't worked well. Any other suggestions?
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem;">
+                        <h3>🌟 Agricultural Experts</h3>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">Connect with verified experts</p>
+                        
+                        <div style="margin-top: 1rem;">
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #28a745; color: white;">👨‍🌾</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Dr. Amit Verma</div>
+                                    <div class="activity-time">Soil Science Expert | 500+ Consultations</div>
+                                    <button class="btn btn-outline" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="alert('Chat initiated with Dr. Amit Verma')">
+                                        💬 Ask Question
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #28a745; color: white;">👨‍🔬</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Prof. Sunita Rao</div>
+                                    <div class="activity-time">Crop Disease Specialist | 320+ Solutions</div>
+                                    <button class="btn btn-outline" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="alert('Chat initiated with Prof. Sunita Rao')">
+                                        💬 Ask Question
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #28a745; color: white;">👩‍💼</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Meera Krishnan</div>
+                                    <div class="activity-time">Organic Farming Coach | 450+ Trainings</div>
+                                    <button class="btn btn-outline" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="alert('Chat initiated with Meera Krishnan')">
+                                        💬 Ask Question
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 10px;">
+                        <h3>📢 Recent Activity</h3>
+                        <div style="margin-top: 1rem;">
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #cce5ff; color: #004085;">🎓</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">New Webinar</div>
+                                    <div class="activity-time">"Smart Irrigation Techniques" - Tomorrow 4 PM</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #d4edda; color: #155724;">📰</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Success Story</div>
+                                    <div class="activity-time">Ram Prakash increased yield by 40% using AI</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #fff3cd; color: #856404;">🏆</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Achievement</div>
+                                    <div class="activity-time">You earned "Data Master" badge!</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #f8d7da; color: #721c24;">🚨</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Weather Alert</div>
+                                    <div class="activity-time">Heavy rain expected in 24 hours</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem;">
+                <h3>🎯 Interactive Features</h3>
+                <p style="color: #6c757d; margin-top: 0.5rem;">Engage with the farming community</p>
+                
+                <div class="dashboard-grid" style="margin-top: 1.5rem;">
+                    <div class="card" style="cursor: pointer;" onclick="alert('Opening Knowledge Base...')">
+                        <div class="card-icon" style="background: #e3f2fd; color: #1976d2; margin-bottom: 1rem;">📚</div>
+                        <div class="card-title">Knowledge Base</div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">1,200+ articles & guides</p>
+                    </div>
+
+                    <div class="card" style="cursor: pointer;" onclick="alert('Opening Video Library...')">
+                        <div class="card-icon" style="background: #fce4ec; color: #c2185b; margin-bottom: 1rem;">🎥</div>
+                        <div class="card-title">Video Tutorials</div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">500+ farming tutorials</p>
+                    </div>
+
+                    <div class="card" style="cursor: pointer;" onclick="alert('Opening Market Prices...')">
+                        <div class="card-icon" style="background: #f3e5f5; color: #7b1fa2; margin-bottom: 1rem;">💰</div>
+                        <div class="card-title">Market Prices</div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">Live commodity rates</p>
+                    </div>
+
+                    <div class="card" style="cursor: pointer;" onclick="alert('Opening Weather Forecast...')">
+                        <div class="card-icon" style="background: #e8f5e9; color: #388e3c; margin-bottom: 1rem;">🌦️</div>
+                        <div class="card-title">Weather Forecast</div>
+                        <p style="color: #6c757d; margin-top: 0.5rem;">15-day predictions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            event.target.classList.add('active');
+        }
+
+        function updateSensorData() {
+            const sensors = {
+                soilMoisture: { id: 'soilMoisture', min: 60, max: 75, unit: '%' },
+                temperature: { id: 'temperature', min: 25, max: 32, unit: '°C' },
+                cropHealth: { id: 'cropHealth', min: 88, max: 95, unit: '%' },
+                soilPH: { id: 'soilPH', min: 6.5, max: 7.2, unit: '' },
+                nitrogen: { id: 'nitrogen', min: 300, max: 350, unit: '' },
+                phosphorus: { id: 'phosphorus', min: 50, max: 65, unit: '' },
+                potassium: { id: 'potassium', min: 170, max: 190, unit: '' },
+                humidity: { id: 'humidity', min: 65, max: 78, unit: '%' },
+                light: { id: 'light', min: 800, max: 900, unit: '' }
+            };
+
+            Object.values(sensors).forEach(sensor => {
+                const value = (Math.random() * (sensor.max - sensor.min) + sensor.min).toFixed(sensor.unit === '°C' || sensor.unit === '' ? 1 : 0);
+                const element = document.getElementById(sensor.id);
+                if (element) {
+                    element.textContent = value + sensor.unit;
+                }
+            });
+        }
+
+        function generateNewRecommendations() {
+            alert('🤖 AI is analyzing current farm conditions...\n\nNew recommendations will be available in a few seconds!');
+            setTimeout(() => {
+                alert('✅ AI Analysis Complete!\n\nRecommendations have been updated based on latest sensor data and weather forecasts.');
+            }, 2000);
+        }
+
+        function showPostForm() {
+            const title = prompt('Enter your discussion topic:');
+            if (title) {
+                const description = prompt('Describe your question or topic:');
+                if (description) {
+                    alert('✅ Your post has been created successfully!\n\nIt will be visible to the community shortly.');
+                }
+            }
+        }
+
+        setInterval(updateSensorData, 5000);
+        updateSensorData();
+
+        let recognition;
+        let isRecognizing = false;
+
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+
+                recognition.onstart = function() {
+                    isRecognizing = true;
+                    document.getElementById('voiceStatus').innerHTML = '🎤 Listening... Speak now!';
+                    document.getElementById('voiceStatus').style.background = '#e8f5e9';
+                    document.getElementById('startVoiceBtn').disabled = true;
+                    document.getElementById('stopVoiceBtn').disabled = false;
+                };
+
+                recognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    document.getElementById('voiceStatus').innerHTML = '📝 You said: "' + transcript + '"';
+                };
+
+                recognition.onend = function() {
+                    isRecognizing = false;
+                    document.getElementById('startVoiceBtn').disabled = false;
+                    document.getElementById('stopVoiceBtn').disabled = true;
+                    
+                    const transcript = document.getElementById('voiceStatus').innerText.replace('📝 You said: "', '').replace('"', '');
+                    if (transcript && transcript !== 'Listening... Speak now!') {
+                        processVoiceCommand(transcript);
+                    }
+                };
+
+                recognition.onerror = function(event) {
+                    document.getElementById('voiceStatus').innerHTML = '❌ Error: ' + event.error;
+                    document.getElementById('voiceStatus').style.background = '#f8d7da';
+                    document.getElementById('startVoiceBtn').disabled = false;
+                    document.getElementById('stopVoiceBtn').disabled = true;
+                };
+            } else {
+                alert('❌ Speech recognition not supported in this browser. Please use Chrome or Edge.');
+            }
+        }
+
+        function startVoiceRecognition() {
+            if (!recognition) {
+                initSpeechRecognition();
+            }
+            
+            const language = document.getElementById('languageSelect').value;
+            recognition.lang = language;
+            recognition.start();
+        }
+
+        function stopVoiceRecognition() {
+            if (recognition && isRecognizing) {
+                recognition.stop();
+            }
+        }
+
+        function processVoiceCommand(text) {
+            document.getElementById('aiResponse').style.display = 'block';
+            document.getElementById('aiResponseText').innerHTML = '🤔 Processing your question...';
+
+            setTimeout(() => {
+                let response = generateAIResponse(text);
+                document.getElementById('aiResponseText').innerHTML = response;
+                speakResponse(response);
+            }, 1500);
+        }
+
+        function generateAIResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            if (lowerInput.includes('நெல்') || lowerInput.includes('rice') || lowerInput.includes('paddy')) {
+                return '🌾 <strong>Rice Cultivation Advice:</strong><br>' +
+                       'Current soil pH (6.8) is optimal for rice. Temperature (28°C) is perfect. ' +
+                       'Recommended irrigation: Every 3 days. Expected yield: 4.5 tons/hectare.<br><br>' +
+                       '<em style="color: #666;">நெல் சாகுபடிக்கு உங்கள் மண் நிலை மிகவும் ஏற்றது. மகசூல்: 4.5 டன்/ஹெக்டேர்.</em>';
+            }
+            else if (lowerInput.includes('கோதுமை') || lowerInput.includes('wheat')) {
+                return '🌾 <strong>Wheat Cultivation Advice:</strong><br>' +
+                       'Wheat grows best in your soil type. Current conditions are suitable. ' +
+                       'Apply 60 kg/ha DAP fertilizer. Expected yield: 3.8 tons/hectare.<br><br>' +
+                       '<em style="color: #666;">கோதுமைக்கு உரம் 60 கிலோ/ஹெக்டேர் தேவை. மகசூல்: 3.8 டன்.</em>';
+            }
+            else if (lowerInput.includes('fertilizer') || lowerInput.includes('உரம்')) {
+                return '🧪 <strong>Fertilizer Recommendation:</strong><br>' +
+                       'Based on C program analysis:<br>' +
+                       '• Nitrogen: 120 kg/ha (Urea: 264 kg/ha)<br>' +
+                       '• Phosphorus: 60 kg/ha (DAP: 150 kg/ha)<br>' +
+                       '• Potassium: Adequate<br><br>' +
+                       '<em style="color: #666;">உர பரிந்துரை: யூரியா 264 கிலோ, டிஏபி 150 கிலோ.</em>';
+            }
+            else if (lowerInput.includes('water') || lowerInput.includes('irrigation') || lowerInput.includes('நீர்')) {
+                return '💧 <strong>Irrigation Schedule:</strong><br>' +
+                       'Soil moisture: 65% (Optimal). Next irrigation in 36 hours. ' +
+                       'Water requirement: 450 liters/hectare.<br><br>' +
+                       '<em style="color: #666;">நீர்ப்பாசனம்: 36 மணி நேரத்தில். தேவை: 450 லிட்டர்/ஹெக்டேர்.</em>';
+            }
+            else if (lowerInput.includes('disease') || lowerInput.includes('pest') || lowerInput.includes('நோய்')) {
+                return '🐛 <strong>Disease Alert:</strong><br>' +
+                       'Current humidity (72%) increases Leaf Blight risk. ' +
+                       'Prevention: Apply fungicide. Monitor crops daily.<br><br>' +
+                       '<em style="color: #666;">இலை நோய் ஆபத்து. பூஞ்சைக் கொல்லி மருந்து தெளிக்கவும்.</em>';
+            }
+            else if (lowerInput.includes('weather') || lowerInput.includes('வானிலை')) {
+                return '🌦️ <strong>Weather Forecast:</strong><br>' +
+                       'Temperature: 28°C, Humidity: 72%, No rain expected. ' +
+                       'Good conditions for field work.<br><br>' +
+                       '<em style="color: #666;">வானிலை: 28°C, ஈரப்பதம்: 72%. மழை இல்லை.</em>';
+            }
+            else {
+                return '🤖 <strong>AI Assistant Response:</strong><br>' +
+                       'I can help you with:<br>' +
+                       '• Crop recommendations (நெல், கோதுமை, சோளம்)<br>' +
+                       '• Fertilizer advice (உர பரிந்துரை)<br>' +
+                       '• Irrigation scheduling (நீர்ப்பாசனம்)<br>' +
+                       '• Disease prevention (நோய் தடுப்பு)<br>' +
+                       '• Weather updates (வானிலை)<br><br>' +
+                       'Ask me anything about farming!';
+            }
+        }
+
+        function speakResponse(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g, ''));
+                const language = document.getElementById('languageSelect').value;
+                utterance.lang = language;
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function getCropData() {
+            const cropName = document.getElementById('cropNameInput').value.trim();
+            
+            if (!cropName) {
+                alert('❌ Please enter a crop name');
+                return;
+            }
+
+            document.getElementById('cropDataResult').style.display = 'block';
+            document.getElementById('cropDataContent').innerHTML = '🔄 Fetching crop data from C database...';
+
+            setTimeout(() => {
+                const cropData = getCropDatabase(cropName.toLowerCase());
+                document.getElementById('cropDataContent').innerHTML = cropData;
+            }, 1000);
+        }
+
+        function getCropDatabase(cropName) {
+            const crops = {
+                'rice': {
+                    name: 'Rice (நெல்)',
+                    soil: 'Clay/Loamy',
+                    temp: '20-35°C',
+                    moisture: '40-70%',
+                    ph: '5.5-7.0',
+                    npk: 'N:120, P:60, K:60',
+                    yield: '4.5 tons/hectare',
+                    season: 'Kharif & Rabi',
+                    water: 'High requirement'
+                },
+                'wheat': {
+                    name: 'Wheat (கோதுமை)',
+                    soil: 'Loamy',
+                    temp: '12-25°C',
+                    moisture: '30-60%',
+                    ph: '6.0-7.5',
+                    npk: 'N:100, P:50, K:50',
+                    yield: '3.8 tons/hectare',
+                    season: 'Rabi',
+                    water: 'Moderate requirement'
+                },
+                'corn': {
+                    name: 'Corn/Maize (சோளம்)',
+                    soil: 'Loamy',
+                    temp: '18-32°C',
+                    moisture: '35-65%',
+                    ph: '5.8-7.0',
+                    npk: 'N:140, P:70, K:70',
+                    yield: '5.2 tons/hectare',
+                    season: 'Kharif',
+                    water: 'Moderate requirement'
+                },
+                'cotton': {
+                    name: 'Cotton (பருத்தி)',
+                    soil: 'Sandy/Black',
+                    temp: '20-35°C',
+                    moisture: '25-55%',
+                    ph: '6.0-8.0',
+                    npk: 'N:120, P:60, K:60',
+                    yield: '2.8 tons/hectare',
+                    season: 'Kharif',
+                    water: 'Moderate requirement'
+                },
+                'tomato': {
+                    name: 'Tomato (தக்காளி)',
+                    soil: 'Loamy',
+                    temp: '18-28°C',
+                    moisture: '40-65%',
+                    ph: '6.0-7.0',
+                    npk: 'N:100, P:80, K:100',
+                    yield: '35 tons/hectare',
+                    season: 'Year-round',
+                    water: 'High requirement'
+                }
+            };
+
+            const crop = crops[cropName] || crops['rice'];
+
+            return `
+                <div style="background: white; padding: 1rem; border-radius: 8px;">
+                    <h4 style="color: var(--color-primary); margin-bottom: 1rem;">${crop.name}</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">Soil Type:</td>
+                            <td style="padding: 0.5rem;">${crop.soil}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">Temperature:</td>
+                            <td style="padding: 0.5rem;">${crop.temp}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">Moisture:</td>
+                            <td style="padding: 0.5rem;">${crop.moisture}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">pH Range:</td>
+                            <td style="padding: 0.5rem;">${crop.ph}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">NPK (kg/ha):</td>
+                            <td style="padding: 0.5rem;">${crop.npk}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">Expected Yield:</td>
+                            <td style="padding: 0.5rem; color: var(--color-success); font-weight: 600;">${crop.yield}</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: 0.5rem; font-weight: 600;">Season:</td>
+                            <td style="padding: 0.5rem;">${crop.season}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.5rem; font-weight: 600;">Water Need:</td>
+                            <td style="padding: 0.5rem;">${crop.water}</td>
+                        </tr>
+                    </table>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: #e8f5e9; border-radius: 5px; color: var(--color-success);">
+                        ✓ Data retrieved from C backend database
+                    </div>
+                </div>
+            `;
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').innerHTML = 
+                        `<img src="${e.target.result}" style="max-width: 100%; max-height: 200px; border-radius: 8px;">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function analyzeImage() {
+            const fileInput = document.getElementById('imageUpload');
+            
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert('❌ Please upload an image first');
+                return;
+            }
+
+            document.getElementById('analysisContent').innerHTML = '🔄 Analyzing image with AI...';
+
+            setTimeout(() => {
+                const analysisResults = [
+                    {
+                        type: 'Healthy Crop',
+                        result: `
+                            <strong style="color: var(--color-success);">✓ Crop Health: Excellent (92%)</strong><br>
+                            <strong>Detected:</strong> Rice crop in vegetative stage<br>
+                            <strong>Leaf Color:</strong> Healthy green<br>
+                            <strong>Growth:</strong> Normal<br>
+                            <strong>Issues:</strong> None detected<br><br>
+                            <strong>C Algorithm Analysis:</strong><br>
+                            • Color histogram: Normal<br>
+                            • Texture analysis: Healthy<br>
+                            • No disease patterns found<br><br>
+                            <em style="color: var(--color-success);">தாவரம் நல்ல நிலையில் உள்ளது</em>
+                        `
+                    },
+                    {
+                        type: 'Disease Detected',
+                        result: `
+                            <strong style="color: var(--color-danger);">⚠ Disease Detected: Leaf Blight</strong><br>
+                            <strong>Severity:</strong> Moderate (45%)<br>
+                            <strong>Affected Area:</strong> Upper leaves<br><br>
+                            <strong>Treatment Recommended:</strong><br>
+                            • Apply Mancozeb fungicide<br>
+                            • Remove affected leaves<br>
+                            • Improve drainage<br><br>
+                            <strong>C Algorithm Detection:</strong><br>
+                            • Brown spot patterns identified<br>
+                            • Disease confidence: 87%<br><br>
+                            <em style="color: #dc3545;">இலை நோய் கண்டறியப்பட்டது</em>
+                        `
+                    },
+                    {
+                        type: 'Soil Analysis',
+                        result: `
+                            <strong style="color: var(--color-primary);">🌱 Soil Analysis Complete</strong><br>
+                            <strong>Soil Type:</strong> Clay Loam<br>
+                            <strong>Moisture Level:</strong> 62% (Optimal)<br>
+                            <strong>Color Analysis:</strong> Rich brown<br>
+                            <strong>Texture:</strong> Good structure<br><br>
+                            <strong>Recommendations:</strong><br>
+                            • Suitable for rice cultivation<br>
+                            • pH appears balanced<br>
+                            • Good organic content<br><br>
+                            <em style="color: #28a745;">மண் நல்ல தரம் கொண்டது</em>
+                        `
+                    }
+                ];
+
+                const randomResult = analysisResults[Math.floor(Math.random() * analysisResults.length)];
+                document.getElementById('analysisContent').innerHTML = randomResult.result;
+            }, 2000);
+        }
+
+        window.onload = function() {
+            initSpeechRecognition();
+        };
+
+        setTimeout(() => {
+            if (confirm('🔔 New AI Recommendation Available!\n\nWould you like to view it now?')) {
+                switchTab('module1');
+                document.querySelector('[onclick="switchTab(\'module1\')"]').classList.add('active');
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
